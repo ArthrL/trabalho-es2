@@ -55,8 +55,6 @@ class DespesaOut(BaseModel):
     categoria: CategoriaOut
 
 
-
-
 class LimiteUpdate(BaseModel):
     teto_mensal: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
 
@@ -68,3 +66,25 @@ class AlertaOut(BaseModel):
     percentual_usado: Decimal
     status: str
     alerta: bool
+
+
+class DashboardCategoriaOut(BaseModel):
+    categoria: str
+    total: Decimal
+    total_fantasmas: Decimal
+    quantidade: int
+
+
+class DashboardEstabelecimentoOut(BaseModel):
+    nome: str
+    total: Decimal
+    quantidade: int
+
+
+class DashboardOut(BaseModel):
+    mes: str
+    total_gasto: Decimal
+    total_fantasmas: Decimal
+    percentual_fantasmas: Decimal
+    por_categoria: list[DashboardCategoriaOut]
+    maiores_estabelecimentos: list[DashboardEstabelecimentoOut]
