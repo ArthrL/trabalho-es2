@@ -81,6 +81,12 @@ class DashboardEstabelecimentoOut(BaseModel):
     quantidade: int
 
 
+class DashboardDiaOut(BaseModel):
+    data: date
+    total_fantasmas: Decimal
+    quantidade: int
+
+
 class DashboardOut(BaseModel):
     mes: str
     total_gasto: Decimal
@@ -88,3 +94,4 @@ class DashboardOut(BaseModel):
     percentual_fantasmas: Decimal
     por_categoria: list[DashboardCategoriaOut]
     maiores_estabelecimentos: list[DashboardEstabelecimentoOut]
+    por_dia: list[DashboardDiaOut] = []
