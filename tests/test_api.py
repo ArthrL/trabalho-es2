@@ -103,3 +103,40 @@ def test_ct09_resumo_do_dashboard(client):
 
 def test_ct10_mes_invalido_da_422(client):
     assert client.get("/dashboard/resumo?mes=2026-13").status_code == 422
+
+def cadastrar_e_processar_em(client, id_externo, descricao, valor, data):
+    transacao = client.post(
+        "/transacoes",
+        json={
+            "id_externo": id_externo,
+            "descricao_original": descricao,
+            "valor": valor,
+            "data": data,
+        },
+    )
+    assert transacao.status_code == 201
+    return client.post(f"/transacoes/{transacao.json()['id']}/processar")
+
+
+def test_ct11_resumo_agrupa_gastos_fantasmas_por_dia(client):
+    cadastrar_e_processar_em(client, "d1", "PAG*MCDONALDS", 32.90, "2025-10-05")
+    cadastrar_e_processar_em(client, "d2", "UBER *TRIP", 18.50, "2025-10-05")
+    cadastrar_e_processar_em(client, "d3", "NETFLIX.COM", 39.90, "2025-10-12")
+    cadastrar_e_processar_em(client, "d4", "LOJA XYZ 123", 500.00, "2025-10-12")  # acima de R$ 50
+    cadastrar_e_processar_em(client, "d5", "SPOTIFY AB", 21.90, "2025-11-01")  # outro mês
+
+    r = client.get("/dashboard/resumo?mes=2025-10")
+    assert r.status_code == 200
+    por_dia = r.json()["por_dia"]
+
+    assert [d["data"] for d in por_dia] == ["2025-10-05", "2025-10-12"]
+    assert Decimal(por_dia[0]["total_fantasmas"]) == Decimal("51.40")
+    assert por_dia[0]["quantidade"] == 2
+    assert Decimal(por_dia[1]["total_fantasmas"]) == Decimal("39.90")
+    assert por_dia[1]["quantidade"] == 1
+
+
+def test_ct12_mes_sem_despesas_tem_por_dia_vazio(client):
+    r = client.get("/dashboard/resumo?mes=2025-01")
+    assert r.status_code == 200
+    assert r.json()["por_dia"] == []
