@@ -144,7 +144,7 @@ Sem o parâmetro `mes`, as rotas usam o mês atual.
 pytest -v
 ```
 
-São 10 testes automatizados (tradução, regra mais específica, categoria neutra, erros 404, 409 e 422, alerta e dashboard). Eles usam um banco temporário em memória, então **não precisam do PostgreSQL** e não alteram os seus dados.
+São 12 testes automatizados (tradução, regra mais específica, categoria neutra, erros 404, 409 e 422, alerta e dashboard). Eles usam um banco temporário em memória, então **não precisam do PostgreSQL** e não alteram os seus dados.
 
 ## Limitações atuais
 
