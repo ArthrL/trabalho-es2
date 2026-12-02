@@ -55,6 +55,14 @@ def gerar_resumo(db: Session, ano: int, mes: int) -> dict:
         .limit(5)
     ).all()
 
+    # total de gastos fantasmas de cada dia do mês (alimenta o gráfico diário)
+    dias = db.execute(
+        select(Despesa.data, func.sum(Despesa.valor), func.count(Despesa.id))
+        .where(no_mes, eh_fantasma)
+        .group_by(Despesa.data)
+        .order_by(Despesa.data)
+    ).all()
+
     return {
         "mes": f"{ano:04d}-{mes:02d}",
         "total_gasto": total_gasto,
@@ -64,5 +72,9 @@ def gerar_resumo(db: Session, ano: int, mes: int) -> dict:
         "maiores_estabelecimentos": [
             {"nome": nome, "total": Decimal(total), "quantidade": quantidade}
             for nome, total, quantidade in maiores
+        ],
+        "por_dia": [
+            {"data": data, "total_fantasmas": Decimal(total), "quantidade": quantidade}
+            for data, total, quantidade in dias
         ],
     }
